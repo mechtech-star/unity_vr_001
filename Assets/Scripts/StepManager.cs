@@ -2,20 +2,29 @@ using UnityEngine;
 using UnityEngine.UIElements;
 using System.Collections.Generic;
 
+/// <summary>
+/// Drives the training flow.
+/// All step / task data now comes from the training JSON via TrainingDataLoader.
+/// Assets (prefabs, textures) are resolved at load-time through Resources.Load.
+/// During production the loader can be swapped to fetch from a server.
+/// </summary>
 public class StepManager : MonoBehaviour
 {
+    [Header("UI")]
     public UIDocument uiDocument;
+
+    [Header("Controllers")]
     public StepVisualController stepVisualController;
     public MediaPanelController mediaPanelController;
 
-    [Header("Test GLB Prefab")]
-    public GameObject modelGLB;
+    [Header("Data")]
+    public TrainingDataLoader dataLoader;
 
-    [Header("Test Images")]
-    public Texture2D testImage1;
-    public Texture2D testImage2;
+    // ── UI references ────────────────────────────────────────────────
     Label titleLabel;
     Label contentText;
+    Label moduleTitle;
+    Label stepCounter;
     Button backButton;
     Button nextButton;
     Button menuButton;
@@ -23,108 +32,110 @@ public class StepManager : MonoBehaviour
     VisualElement menuOverlay;
     ScrollView taskTree;
 
-    List<TaskData> tasks;
-
+    // ── Runtime state ────────────────────────────────────────────────
+    TrainingModuleData moduleData;
     int currentTaskIndex = 0;
     int currentStepIndex = 0;
 
+    // Flat list for global step numbering ("Step 3 / 10")
+    List<(int taskIdx, int stepIdx)> flatStepMap = new List<(int, int)>();
+
+    // ─────────────────────────────────────────────────────────────────
     void Awake()
     {
         var root = uiDocument.rootVisualElement;
 
-        titleLabel = root.Q<Label>("titleLabel");
-        contentText = root.Q<Label>("contentText");
-        backButton = root.Q<Button>("backButton");
-        nextButton = root.Q<Button>("nextButton");
-        menuButton = root.Q<Button>("menuButton");
+        titleLabel      = root.Q<Label>("titleLabel");
+        contentText     = root.Q<Label>("contentText");
+        backButton      = root.Q<Button>("backButton");
+        nextButton      = root.Q<Button>("nextButton");
+        menuButton      = root.Q<Button>("menuButton");
         closeMenuButton = root.Q<Button>("closeMenuButton");
-        menuOverlay = root.Q<VisualElement>("menuOverlay");
-        taskTree = root.Q<ScrollView>("taskTree");
+        menuOverlay     = root.Q<VisualElement>("menuOverlay");
+        taskTree        = root.Q<ScrollView>("taskTree");
 
-        backButton.clicked += GoBack;
-        nextButton.clicked += GoNext;
-        menuButton.clicked += OpenMenu;
+        backButton.clicked      += GoBack;
+        nextButton.clicked      += GoNext;
+        menuButton.clicked      += OpenMenu;
         closeMenuButton.clicked += CloseMenu;
-
-        BuildTasks();
     }
 
     void Start()
     {
+        LoadTrainingData();
         ShowCurrentStep();
     }
 
-    void BuildTasks()
+    // ── Data loading ─────────────────────────────────────────────────
+    void LoadTrainingData()
     {
-        // Hard-coded test data that references Inspector-assigned prefabs
-        tasks = new List<TaskData>
+        if (dataLoader == null)
         {
-            new TaskData(
-                "Task 1: Tool Familiarization",
-                new List<StepData>
-                {
-                    new StepData(
-                        "Step 1.1",
-                        "Observe the cube in idle state.",
-                        modelGLB,
-                        "cubeanimation1",
-                        testImage1
-                    ),
-                    new StepData(
-                        "Step 1.2",
-                        "Rotate the cube.",
-                        modelGLB,
-                        "cubeanimation2",
-                        testImage2
-                    )
-                }
-            ),
-            new TaskData(
-                "Task 2: Motor Inspection",
-                new List<StepData>
-                {
-                    new StepData(
-                        "Step 2.1",
-                        "Repeat: observe the cube.",
-                        modelGLB,
-                        "cubeanimation1",
-                        testImage1
-                    ),
-                    new StepData(
-                        "Step 2.2",
-                        "Repeat: animate the cube.",
-                        modelGLB,
-                        "cubeanimation2",
-                        null
-                    )
-                }
-            )
-        };
-    }
-
-    void ShowCurrentStep()
-    {
-        TaskData task = tasks[currentTaskIndex];
-        StepData step = task.steps[currentStepIndex];
-
-        titleLabel.text = $"{task.taskTitle} — {step.title}";
-        contentText.text = step.content;
-
-        // 3D
-        if (stepVisualController != null)
-        {
-            stepVisualController.ShowStepVisual(
-                step.glbPrefab,
-                step.animationClipName
-            );
+            Debug.LogError("[StepManager] No TrainingDataLoader assigned!");
+            return;
         }
 
-        // Media (Image)
+        moduleData = dataLoader.Load();
+
+        if (moduleData == null) return;
+
+        // Build a flat index so we can display "Step N / Total"
+        flatStepMap.Clear();
+        for (int t = 0; t < moduleData.tasks.Count; t++)
+            for (int s = 0; s < moduleData.tasks[t].steps.Count; s++)
+                flatStepMap.Add((t, s));
+
+        Debug.Log($"[StepManager] Module '{moduleData.title}' ready — " +
+                  $"{moduleData.tasks.Count} task(s), {flatStepMap.Count} total step(s).");
+    }
+
+    // ── Display ──────────────────────────────────────────────────────
+    void ShowCurrentStep()
+    {
+        if (moduleData == null) return;
+
+        TrainingTaskData task = moduleData.tasks[currentTaskIndex];
+        TrainingStepData step = task.steps[currentStepIndex];
+
+        // Title bar
+        titleLabel.text = $"{task.taskTitle} — {step.title}";
+
+        // Description body
+        contentText.text = step.description;
+
+        // ── 3D model ─────────────────────────────────────────────────
+        if (stepVisualController != null)
+        {
+            if (step.model != null && !string.IsNullOrEmpty(step.model.path))
+            {
+                GameObject prefab = dataLoader.ResolvePrefab(step.model.path);
+                SpawnData spawn   = step.model.spawn;
+
+                stepVisualController.ShowStepVisual(
+                    prefab,
+                    step.model.animation,
+                    spawn != null ? spawn.Position : Vector3.zero,
+                    spawn != null ? spawn.Rotation : Quaternion.identity,
+                    spawn != null ? spawn.Scale    : 1f,
+                    step.model.path
+                );
+            }
+            else
+            {
+                stepVisualController.Clear();
+            }
+        }
+
+        // ── 2D media (image) ────────────────────────────────────────
         if (mediaPanelController != null)
         {
-            if (step.image != null)
+            if (step.media != null && step.media.type == "image")
             {
-                mediaPanelController.ShowImage(step.image);
+                Texture2D tex = dataLoader.ResolveTexture(step.media.path);
+                if (tex != null)
+                    mediaPanelController.ShowImage(tex);
+                else
+                    mediaPanelController.Hide();
             }
             else
             {
@@ -132,41 +143,63 @@ public class StepManager : MonoBehaviour
             }
         }
 
+        // ── Nav button visibility ───────────────────────────────────
         backButton.style.display =
             (currentTaskIndex == 0 && currentStepIndex == 0)
                 ? DisplayStyle.None
                 : DisplayStyle.Flex;
 
-        bool isLastTask = currentTaskIndex == tasks.Count - 1;
-        bool isLastStep = currentStepIndex == task.steps.Count - 1;
+        bool isLast = (currentTaskIndex == moduleData.tasks.Count - 1)
+                   && (currentStepIndex == task.steps.Count - 1);
 
-        nextButton.text =
-            (isLastTask && isLastStep) ? "Finish" : "Next";
+        nextButton.text = isLast ? "Finish" : "Next";
+
+        // Log step metadata for debugging
+        LogStepInfo(step);
     }
 
+    void LogStepInfo(TrainingStepData step)
+    {
+        string info = $"[Step {step.stepId}] type={step.instructionType}";
+
+        if (step.completionCriteria != null)
+            info += $"  completion={step.completionCriteria.type}:{step.completionCriteria.value}";
+
+        if (step.interactions != null)
+            info += $"  action={step.interactions.requiredAction}" +
+                    $"  target={step.interactions.target}";
+
+        Debug.Log(info);
+    }
+
+    // ── Task-tree side-menu ──────────────────────────────────────────
     void BuildTaskTree()
     {
         taskTree.Clear();
 
-        for (int t = 0; t < tasks.Count; t++)
+        for (int t = 0; t < moduleData.tasks.Count; t++)
         {
             int taskIndex = t;
+            var taskData  = moduleData.tasks[t];
 
-            var taskLabel = new Label(tasks[t].taskTitle);
+            var taskLabel = new Label(taskData.taskTitle);
             taskLabel.AddToClassList("task-header");
+
+            if (t == currentTaskIndex)
+                taskLabel.AddToClassList("task-header--active");
+
             taskTree.Add(taskLabel);
 
-            for (int s = 0; s < tasks[t].steps.Count; s++)
+            for (int s = 0; s < taskData.steps.Count; s++)
             {
                 int stepIndex = s;
 
-                var stepButton = new Button(() =>
-                {
-                    JumpToStep(taskIndex, stepIndex);
-                });
-
-                stepButton.text = $"  • {tasks[t].steps[s].title}";
+                var stepButton = new Button(() => JumpToStep(taskIndex, stepIndex));
+                stepButton.text = $"  • {taskData.steps[s].title}";
                 stepButton.AddToClassList("step-item");
+
+                if (t == currentTaskIndex && s == currentStepIndex)
+                    stepButton.AddToClassList("step-item--active");
 
                 taskTree.Add(stepButton);
             }
@@ -177,7 +210,6 @@ public class StepManager : MonoBehaviour
     {
         currentTaskIndex = taskIndex;
         currentStepIndex = stepIndex;
-
         CloseMenu();
         ShowCurrentStep();
     }
@@ -193,22 +225,23 @@ public class StepManager : MonoBehaviour
         menuOverlay.AddToClassList("hidden");
     }
 
+    // ── Navigation ───────────────────────────────────────────────────
     void GoNext()
     {
-        TaskData task = tasks[currentTaskIndex];
+        var task = moduleData.tasks[currentTaskIndex];
 
         if (currentStepIndex < task.steps.Count - 1)
         {
             currentStepIndex++;
         }
-        else if (currentTaskIndex < tasks.Count - 1)
+        else if (currentTaskIndex < moduleData.tasks.Count - 1)
         {
             currentTaskIndex++;
             currentStepIndex = 0;
         }
         else
         {
-            Debug.Log("All tasks completed");
+            Debug.Log("[StepManager] All tasks completed!");
             return;
         }
 
@@ -224,52 +257,18 @@ public class StepManager : MonoBehaviour
         else if (currentTaskIndex > 0)
         {
             currentTaskIndex--;
-            currentStepIndex = tasks[currentTaskIndex].steps.Count - 1;
+            currentStepIndex = moduleData.tasks[currentTaskIndex].steps.Count - 1;
         }
 
         ShowCurrentStep();
     }
-}
 
-/* =======================
-   DATA CLASSES (IMPORTANT)
-   ======================= */
-
-[System.Serializable]
-public class TaskData
-{
-    public string taskTitle;
-    public List<StepData> steps;
-
-    public TaskData(string taskTitle, List<StepData> steps)
+    // ── Public accessors (for other systems) ─────────────────────────
+    public TrainingStepData GetCurrentStepData()
     {
-        this.taskTitle = taskTitle;
-        this.steps = steps;
+        if (moduleData == null) return null;
+        return moduleData.tasks[currentTaskIndex].steps[currentStepIndex];
     }
-}
 
-[System.Serializable]
-public class StepData
-{
-    public string title;
-    public string content;
-
-    // 3D content
-    public GameObject glbPrefab;     // imported GLB prefab
-    public string animationClipName; // exact animation name
-
-    // 2D media
-    public Texture2D image;          // optional image to display
-
-    public StepData(string title, string content,
-                    GameObject glbPrefab,
-                    string animationClipName,
-                    Texture2D image = null)
-    {
-        this.title = title;
-        this.content = content;
-        this.glbPrefab = glbPrefab;
-        this.animationClipName = animationClipName;
-        this.image = image;
-    }
+    public TrainingModuleData GetModuleData() => moduleData;
 }

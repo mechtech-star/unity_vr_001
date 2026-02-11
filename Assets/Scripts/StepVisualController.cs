@@ -1,59 +1,81 @@
 using UnityEngine;
+using UnityEngine.Playables;
+using UnityEngine.Animations;
 
+/// <summary>
+/// Spawns and manages the 3D model for each training step.
+/// Now accepts spawn transform data (position, rotation, scale) from the JSON
+/// so every step can place the model independently.
+/// </summary>
 public class StepVisualController : MonoBehaviour
 {
     [Header("Spawn Settings")]
+    [Tooltip("Fallback parent when JSON spawn position is (0,0,0)")]
     public Transform spawnPoint;
 
     GameObject currentInstance;
+    PlayableGraph animationGraph;
+    bool graphInitialized;
 
-    public void ShowStepVisual(GameObject glbPrefab, string animationName)
+    /// <summary>
+    /// Spawn a prefab with explicit transform values from the training JSON.
+    /// If no spawnPoint override is needed, position/rotation come from JSON SpawnData.
+    /// </summary>
+    public void ShowStepVisual(
+        GameObject glbPrefab,
+        string     animationName,
+        Vector3    position,
+        Quaternion rotation,
+        float      scale)
+    {
+        ShowStepVisual(glbPrefab, animationName, position, rotation, scale, null);
+    }
+
+    /// <summary>
+    /// Full overload with model resource path so we can load AnimationClips from Resources
+    /// when the prefab has no AnimatorController or legacy Animation component.
+    /// </summary>
+    public void ShowStepVisual(
+        GameObject glbPrefab,
+        string     animationName,
+        Vector3    position,
+        Quaternion rotation,
+        float      scale,
+        string     modelResourcePath)
     {
         Clear();
 
         if (glbPrefab == null)
         {
-            Debug.LogWarning("No GLB prefab for this step");
+            Debug.LogWarning("[StepVisualController] No GLB prefab for this step.");
             return;
         }
 
-        currentInstance = Instantiate(glbPrefab, spawnPoint.position, spawnPoint.rotation);
+        // Use spawnPoint as origin offset if provided; otherwise use world origin
+        Vector3 basePos       = spawnPoint != null ? spawnPoint.position : Vector3.zero;
+        Quaternion baseRot    = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
 
-        // Prefer Mecanim Animator
-        var animator = currentInstance.GetComponentInChildren<Animator>();
-        if (animator != null)
-        {
-            if (!string.IsNullOrEmpty(animationName))
-            {
-                animator.Play(animationName, 0, 0f);
-            }
-            return;
-        }
+        Vector3 finalPos      = basePos + position;
+        Quaternion finalRot   = baseRot * rotation;
 
-        // Fallback: legacy Animation component (some GLB imports use this)
-        var legacy = currentInstance.GetComponentInChildren<Animation>();
-        if (legacy != null)
-        {
-            if (!string.IsNullOrEmpty(animationName) && legacy.GetClip(animationName) != null)
-            {
-                legacy.Play(animationName);
-            }
-            else
-            {
-                // Play the first available clip if no name matched
-                foreach (AnimationState state in legacy)
-                {
-                    legacy.Play(state.name);
-                    break;
-                }
-            }
+        currentInstance = Instantiate(glbPrefab, finalPos, finalRot);
+        currentInstance.transform.localScale = Vector3.one * scale;
 
-            return;
-        }
+        PlayAnimation(animationName, modelResourcePath);
+    }
 
-        Debug.LogError(
-            "No Animator or Animation component found on spawned GLB model. " +
-            "Ensure the prefab contains an Animator with clips or an Animation component. Prefab: " + glbPrefab.name
+    /// <summary>
+    /// Legacy overload — keeps backward-compatibility with any code that
+    /// does not supply spawn data.
+    /// </summary>
+    public void ShowStepVisual(GameObject glbPrefab, string animationName)
+    {
+        ShowStepVisual(
+            glbPrefab,
+            animationName,
+            Vector3.zero,
+            Quaternion.identity,
+            1f
         );
     }
 
@@ -64,5 +86,72 @@ public class StepVisualController : MonoBehaviour
             Destroy(currentInstance);
             currentInstance = null;
         }
+
+        if (graphInitialized)
+        {
+            animationGraph.Destroy();
+            graphInitialized = false;
+        }
+    }
+
+    // ── Animation helpers ────────────────────────────────────────────
+    void PlayAnimation(string animationName, string modelResourcePath)
+    {
+        if (currentInstance == null) return;
+
+        // Always play from GLB clips (no AnimatorController, no legacy Animation required).
+        // Load clips directly from the model's Resources path.
+        AnimationClip[] clips = null;
+        if (!string.IsNullOrEmpty(modelResourcePath))
+            clips = Resources.LoadAll<AnimationClip>(modelResourcePath);
+
+        if (clips == null || clips.Length == 0)
+        {
+            Debug.LogWarning(
+                "[StepVisualController] No AnimationClip sub-assets found for model at Resources/" +
+                modelResourcePath + ". Ensure the GLB has animations imported."
+            );
+            return;
+        }
+
+        // Select clip by name or default to first
+        AnimationClip selected = null;
+        if (!string.IsNullOrEmpty(animationName))
+        {
+            foreach (var clip in clips)
+            {
+                if (clip != null && clip.name == animationName)
+                {
+                    selected = clip;
+                    break;
+                }
+            }
+        }
+        if (selected == null)
+            selected = clips[0];
+
+        if (selected == null)
+        {
+            Debug.LogWarning("[StepVisualController] Animation clip selection failed.");
+            return;
+        }
+
+        // Ensure an Animator exists so Playables can drive the pose
+        var animator = currentInstance.GetComponentInChildren<Animator>();
+        if (animator == null)
+            animator = currentInstance.AddComponent<Animator>();
+
+        if (graphInitialized)
+        {
+            animationGraph.Destroy();
+            graphInitialized = false;
+        }
+
+        animationGraph = PlayableGraph.Create("StepAnimationGraph");
+        var output = AnimationPlayableOutput.Create(animationGraph, "Animation", animator);
+        var clipPlayable = AnimationClipPlayable.Create(animationGraph, selected);
+        output.SetSourcePlayable(clipPlayable);
+        animationGraph.Play();
+        graphInitialized = true;
     }
 }

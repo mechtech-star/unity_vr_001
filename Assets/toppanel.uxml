@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements"
+         editor-extension-mode="False">
+    <Style src="project://database/Assets/main.uss"/>
+    <!-- Root -->
+    <ui:VisualElement class="roottoppanel">
+        <ui:VisualElement class="header-actions">
+            <ui:Button name="followButton" class="action-button follow-button" text="Follow" />
+            <ui:Button name="askAIButton" class="action-button ask-button" text="Ask AI" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

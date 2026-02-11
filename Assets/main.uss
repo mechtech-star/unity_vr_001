@@ -12,13 +12,23 @@
     overflow: hidden;
 }
 
+.roottoppanel {
+    flex-grow: 1;
+    flex-direction: column;
+    background-color: rgb(9, 9, 11);
+    /* zinc-950 */
+    padding: 15px;
+    border-radius: 60px;
+    overflow: hidden;
+}
+
 /* ============================================
    Header Section
    ============================================ */
 .header {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     height: 140px;
     margin-bottom: 24px;
     padding: 0 8px;
@@ -38,6 +48,7 @@
     /* zinc-400 */
     transition-duration: 0.25s;
     transition-timing-function: ease-out;
+    margin-right: 20px;
 }
 
 .menu-button:hover {
@@ -57,22 +68,102 @@
 
 .title {
     flex-grow: 1;
-    -unity-text-align: middle-center;
-    font-size: 56px;
+    -unity-text-align: middle-left;
+    font-size: 38px;
     -unity-font-style: bold;
     color: rgb(250, 250, 250);
     /* zinc-50 */
     letter-spacing: -0.5px;
     text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 80%;
 }
+
+/* Header action buttons (Follow / Ask AI) */
+.header-actions {
+    flex-direction: row;
+    align-items: center;
+    height: 100%;
+    margin-left: auto;
+    align-self: center;
+    justify-content: center;
+}
+
+.action-button {
+    /* Based on .nav-button visual system but compact */
+    flex-grow: 0;
+    width: auto;
+    min-width: 140px;
+    height: 84px;
+    padding: 12px 28px;
+    font-size: 30px;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: rgba(63, 63, 70, 0.5);
+    background-color: rgb(39, 39, 42);
+    /* match nav-button base */
+    color: rgb(228, 228, 231);
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out;
+    margin-left: 12px;
+    -unity-text-align: middle-center;
+    justify-content: center;
+    align-items: center;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+}
+
+.action-button:hover {
+    background-color: rgb(52, 52, 56);
+    border-color: rgb(82, 82, 91);
+    color: rgb(250, 250, 250);
+    scale: 1.02;
+}
+
+.action-button:active {
+    background-color: rgba(255, 255, 255, 0.03);
+    scale: 0.98;
+}
+
+.follow-button {
+    /* Primary variant using nav-button.primary pattern, green */
+    background-color: rgb(16, 185, 129);
+    border-color: rgb(5, 150, 105);
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    border-width: 0;
+    border-radius: 40px;
+}
+.ask-button {
+    /* Neutral variant matching nav-button base */
+    background-color: rgb(39, 39, 42);
+    border-color: rgba(63, 63, 70, 0.5);
+    color: rgb(228, 228, 231);
+    border-radius: 40px;
+}
+
+/* Hover states for follow and ask to match nav-button behavior */
+.follow-button:hover {
+    background-color: rgb(5, 150, 105);
+    scale: 1.02;
+}
+
+.ask-button:hover {
+    background-color: rgb(52, 52, 56);
+    color: rgb(250, 250, 250);
+    scale: 1.02;
+}
+
 
 /* ============================================
    Body / Content Section
    ============================================ */
 .body {
     flex-grow: 1;
-    justify-content: center;
-    align-items: center;
+    justify-content: flex-start;
+    align-items: flex-start;
     padding: 64px 48px;
     border-radius: 20px;
     background-color: rgb(24, 24, 27);
@@ -88,10 +179,11 @@
     font-size: 36px;
     color: rgb(228, 228, 231);
     /* zinc-200 */
-    -unity-text-align: middle-center;
+    -unity-text-align: middle-left;
     white-space: normal;
     letter-spacing: -0.2px;
-    max-width: 90%;
+    max-width: 100%;
+    align-self: stretch;
 }
 
 /* ============================================
@@ -113,7 +205,7 @@
     flex-grow: 0;
     width: 400px;
     height: 100px;
-    font-size: 44px;
+    font-size: 40px;
     border-radius: 14px;
     border-width: 1px;
     border-color: rgba(63, 63, 70, 0.5);
@@ -134,9 +226,8 @@
     /* zinc-700 */
     border-color: rgb(82, 82, 91);
     color: rgb(250, 250, 250);
-    /* zinc-50 */
-    scale: 1.02;
 }
+
 
 .nav-button:active {
     background-color: rgb(39, 39, 42);
@@ -155,7 +246,6 @@
     background-color: rgb(59, 130, 246);
     /* blue-500 */
     border-color: rgb(37, 99, 235);
-    /* blue-600 */
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
     border-width: 0;
@@ -209,6 +299,11 @@
     /* zinc-50 */
     letter-spacing: -0.5px;
     margin-bottom: 20px;
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }
 
 .task-tree {
@@ -224,6 +319,13 @@
     font-size: 32px;
     -unity-font-style: bold;
     color: rgb(96, 165, 250);
+    -unity-text-align: middle-left;
+    white-space: normal;
+    /* allow wrapping to avoid vertical overflow */
+    overflow: hidden;
+    text-overflow: clip;
+    height: auto;
+    max-width: 100%;
     /* blue-400 */
     letter-spacing: -0.3px;
 }

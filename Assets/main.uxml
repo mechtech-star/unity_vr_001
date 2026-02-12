@@ -13,9 +13,11 @@
             <ui:Label name="contentText"
                       class="content-text"
                       text="This is where your step or module content will appear." />
+            <!-- Dynamic question-choice buttons are injected here by StepManager -->
+            <ui:VisualElement name="questionContainer" class="question-container hidden" />
         </ui:VisualElement>
         <!-- Footer -->
-        <ui:VisualElement class="footer">
+        <ui:VisualElement name="footer" class="footer">
             <ui:Button name="backButton" class="nav-button first" text="Back" />
             <ui:VisualElement name="actionContainer" class="action-container" />
             <ui:Button name="nextButton" class="nav-button primary" text="Next" />

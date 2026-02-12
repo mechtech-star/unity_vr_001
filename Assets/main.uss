@@ -1,12 +1,13 @@
 /* ============================================
    Modern Shadcn-Inspired Design System
+   Zinc dark palette · Minimalistic · No scale
    ============================================ */
-/* Root Container */
+
+/* ── Root Containers ──────────────────────────── */
 .root {
     flex-grow: 1;
     flex-direction: column;
-    background-color: rgb(9, 9, 11);
-    /* zinc-950 */
+    background-color: rgb(9, 9, 11);           /* zinc-950 */
     padding: 32px;
     border-radius: 24px;
     overflow: hidden;
@@ -15,73 +16,113 @@
 .roottoppanel {
     flex-grow: 1;
     flex-direction: column;
-    background-color: rgb(9, 9, 11);
-    /* zinc-950 */
-    padding: 15px;
+    background-color: rgb(9, 9, 11);           /* zinc-950 */
+    padding: 12px 20px;
     border-radius: 60px;
     overflow: hidden;
+    justify-content: center;
 }
 
 /* ============================================
-   Header Section
+   Top Panel — Horizontal Row Layout
+   ============================================ */
+.top-panel-row {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.top-panel-spacer {
+    flex-grow: 1;
+}
+
+/* ============================================
+   Header Section (main training panel)
    ============================================ */
 .header {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    height: 140px;
+    height: 110px;
     margin-bottom: 24px;
     padding: 0 8px;
 }
 
 .menu-button {
-    width: 110px;
-    height: 110px;
-    font-size: 42px;
-    border-radius: 18px;
-    border-color: rgba(63, 63, 70, 0.5);
-    /* zinc-700 */
+    width: 96px;
+    height: 96px;
+    font-size: 38px;
+    border-radius: 16px;
+    border-color: rgba(63, 63, 70, 0.4);       /* zinc-700 */
     border-width: 1px;
-    background-color: rgb(24, 24, 27);
-    /* zinc-900 */
-    color: rgb(161, 161, 170);
-    /* zinc-400 */
-    transition-duration: 0.25s;
+    background-color: rgb(24, 24, 27);          /* zinc-900 */
+    color: rgb(161, 161, 170);                  /* zinc-400 */
+    transition-duration: 0.2s;
+    transition-property: background-color, border-color, color;
     transition-timing-function: ease-out;
-    margin-right: 20px;
+    margin-right: 16px;
+    -unity-text-align: middle-center;
+    justify-content: center;
+    align-items: center;
 }
 
 .menu-button:hover {
-    background-color: rgb(39, 39, 42);
-    /* zinc-800 */
-    border-color: rgb(82, 82, 91);
-    /* zinc-600 */
-    color: rgb(228, 228, 231);
-    /* zinc-200 */
-    scale: 1.02;
+    background-color: rgb(39, 39, 42);          /* zinc-800 */
+    border-color: rgb(82, 82, 91);              /* zinc-600 */
+    color: rgb(228, 228, 231);                  /* zinc-200 */
 }
 
 .menu-button:active {
     background-color: rgb(24, 24, 27);
-    scale: 0.98;
+}
+
+/* Home / back-to-home button (lives in top panel) */
+.home-nav-button {
+    height: 72px;
+    min-width: 120px;
+    padding: 0 28px;
+    font-size: 28px;
+    -unity-font-style: bold;
+    border-radius: 36px;
+    border-color: rgba(96, 165, 250, 0.25);
+    border-width: 1px;
+    background-color: rgba(96, 165, 250, 0.08);
+    color: rgb(96, 165, 250);                   /* blue-400 */
+    transition-duration: 0.2s;
+    transition-property: background-color, border-color, color;
+    transition-timing-function: ease-out;
+    -unity-text-align: middle-center;
+    justify-content: center;
+    align-items: center;
+    letter-spacing: -0.3px;
+}
+
+.home-nav-button:hover {
+    background-color: rgba(96, 165, 250, 0.16);
+    border-color: rgba(96, 165, 250, 0.5);
+    color: rgb(147, 197, 253);                  /* blue-300 */
+}
+
+.home-nav-button:active {
+    background-color: rgba(96, 165, 250, 0.06);
 }
 
 .title {
     flex-grow: 1;
     -unity-text-align: middle-left;
-    font-size: 38px;
+    font-size: 36px;
     -unity-font-style: bold;
-    color: rgb(250, 250, 250);
-    /* zinc-50 */
+    color: rgb(250, 250, 250);                  /* zinc-50 */
     letter-spacing: -0.5px;
-    text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.3);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 80%;
+    max-width: 85%;
 }
 
-/* Header action buttons (Follow / Ask AI) */
+/* ============================================
+   Action Buttons (Follow / Ask AI)
+   ============================================ */
 .header-actions {
     flex-direction: row;
     align-items: center;
@@ -92,22 +133,21 @@
 }
 
 .action-button {
-    /* Based on .nav-button visual system but compact */
     flex-grow: 0;
     width: auto;
-    min-width: 140px;
-    height: 84px;
-    padding: 12px 28px;
-    font-size: 30px;
-    border-radius: 14px;
+    min-width: 130px;
+    height: 72px;
+    padding: 0 28px;
+    font-size: 28px;
+    border-radius: 36px;
     border-width: 1px;
-    border-color: rgba(63, 63, 70, 0.5);
-    background-color: rgb(39, 39, 42);
-    /* match nav-button base */
-    color: rgb(228, 228, 231);
-    transition-duration: 0.25s;
+    border-color: rgba(63, 63, 70, 0.4);
+    background-color: rgb(39, 39, 42);          /* zinc-800 */
+    color: rgb(228, 228, 231);                  /* zinc-200 */
+    transition-duration: 0.2s;
+    transition-property: background-color, border-color, color;
     transition-timing-function: ease-out;
-    margin-left: 12px;
+    margin-left: 10px;
     -unity-text-align: middle-center;
     justify-content: center;
     align-items: center;
@@ -119,43 +159,66 @@
     background-color: rgb(52, 52, 56);
     border-color: rgb(82, 82, 91);
     color: rgb(250, 250, 250);
-    scale: 1.02;
 }
 
 .action-button:active {
-    background-color: rgba(255, 255, 255, 0.03);
-    scale: 0.98;
+    background-color: rgb(39, 39, 42);
 }
 
+/* Follow — active / on */
 .follow-button {
-    /* Primary variant using nav-button.primary pattern, green */
-    background-color: rgb(16, 185, 129);
-    border-color: rgb(5, 150, 105);
+    background-color: rgb(16, 185, 129);        /* emerald-500 */
+    border-color: rgb(5, 150, 105);             /* emerald-600 */
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
     border-width: 0;
-    border-radius: 40px;
-}
-.ask-button {
-    /* Neutral variant matching nav-button base */
-    background-color: rgb(39, 39, 42);
-    border-color: rgba(63, 63, 70, 0.5);
-    color: rgb(228, 228, 231);
-    border-radius: 40px;
 }
 
-/* Hover states for follow and ask to match nav-button behavior */
 .follow-button:hover {
-    background-color: rgb(5, 150, 105);
-    scale: 1.02;
+    background-color: rgb(5, 150, 105);         /* emerald-600 */
+}
+
+/* Follow — off */
+.follow-button--off {
+    background-color: rgb(39, 39, 42);
+    border-color: rgba(63, 63, 70, 0.4);
+    border-width: 1px;
+    color: rgb(161, 161, 170);                  /* zinc-400 */
+    -unity-font-style: normal;
+}
+
+.follow-button--off:hover {
+    background-color: rgb(52, 52, 56);
+    border-color: rgb(82, 82, 91);
+    color: rgb(228, 228, 231);
+}
+
+/* Ask AI — neutral */
+.ask-button {
+    background-color: rgb(39, 39, 42);
+    border-color: rgba(63, 63, 70, 0.4);
+    color: rgb(228, 228, 231);
 }
 
 .ask-button:hover {
     background-color: rgb(52, 52, 56);
     color: rgb(250, 250, 250);
-    scale: 1.02;
 }
 
+/* Ask AI — off */
+.ask-button--off {
+    background-color: rgb(39, 39, 42);
+    border-color: rgba(63, 63, 70, 0.4);
+    border-width: 1px;
+    color: rgb(161, 161, 170);
+    -unity-font-style: normal;
+}
+
+.ask-button--off:hover {
+    background-color: rgb(52, 52, 56);
+    border-color: rgb(82, 82, 91);
+    color: rgb(228, 228, 231);
+}
 
 /* ============================================
    Body / Content Section
@@ -164,21 +227,17 @@
     flex-grow: 1;
     justify-content: flex-start;
     align-items: flex-start;
-    padding: 64px 48px;
+    padding: 48px 40px;
     border-radius: 20px;
-    background-color: rgb(24, 24, 27);
-    /* zinc-900 */
+    background-color: rgb(24, 24, 27);          /* zinc-900 */
     border-width: 1px;
-    border-color: rgba(63, 63, 70, 0.4);
-    /* zinc-700 */
-    margin-bottom: 28px;
-    transition-duration: 0.3s;
+    border-color: rgba(63, 63, 70, 0.3);
+    margin-bottom: 24px;
 }
 
 .content-text {
-    font-size: 36px;
-    color: rgb(228, 228, 231);
-    /* zinc-200 */
+    font-size: 34px;
+    color: rgb(212, 212, 216);                  /* zinc-300 */
     -unity-text-align: middle-left;
     white-space: normal;
     letter-spacing: -0.2px;
@@ -193,27 +252,25 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    padding: 16px;
-    background-color: rgba(24, 24, 27, 0.6);
-    /* zinc-900 transparent */
+    padding: 10px;
+    background-color: rgba(24, 24, 27, 0.5);   /* zinc-900 translucent */
     border-radius: 16px;
     border-width: 1px;
-    border-color: rgba(63, 63, 70, 0.3);
+    border-color: rgba(63, 63, 70, 0.25);
 }
 
 .nav-button {
     flex-grow: 0;
-    width: 400px;
-    height: 100px;
-    font-size: 40px;
-    border-radius: 14px;
+    width: 280px;
+    height: 78px;
+    font-size: 32px;
+    border-radius: 16px;
     border-width: 1px;
-    border-color: rgba(63, 63, 70, 0.5);
-    background-color: rgb(39, 39, 42);
-    /* zinc-800 */
-    color: rgb(228, 228, 231);
-    /* zinc-200 */
-    transition-duration: 0.25s;
+    border-color: rgba(63, 63, 70, 0.4);
+    background-color: rgb(39, 39, 42);          /* zinc-800 */
+    color: rgb(228, 228, 231);                  /* zinc-200 */
+    transition-duration: 0.2s;
+    transition-property: background-color, border-color, color;
     transition-timing-function: ease-out;
     -unity-text-align: middle-center;
     justify-content: center;
@@ -222,20 +279,17 @@
 }
 
 .nav-button:hover {
-    background-color: rgb(52, 52, 56);
-    /* zinc-700 */
+    background-color: rgb(52, 52, 56);          /* zinc-700 */
     border-color: rgb(82, 82, 91);
     color: rgb(250, 250, 250);
 }
 
-
 .nav-button:active {
     background-color: rgb(39, 39, 42);
-    scale: 0.98;
 }
 
 .footer .nav-button {
-    margin-left: 20px;
+    margin-left: 16px;
 }
 
 .nav-button.first {
@@ -243,8 +297,7 @@
 }
 
 .nav-button.primary {
-    background-color: rgb(59, 130, 246);
-    /* blue-500 */
+    background-color: rgb(59, 130, 246);        /* blue-500 */
     border-color: rgb(37, 99, 235);
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
@@ -252,21 +305,16 @@
 }
 
 .nav-button.primary:hover {
-    background-color: rgb(37, 99, 235);
-    /* blue-600 */
+    background-color: rgb(37, 99, 235);         /* blue-600 */
     border-color: rgb(29, 78, 216);
-    /* blue-700 */
     color: rgb(255, 255, 255);
-    scale: 1.02;
 }
 
 .nav-button.primary:active {
-    background-color: rgb(29, 78, 216);
-    /* blue-700 */
-    scale: 0.98;
+    background-color: rgb(29, 78, 216);         /* blue-700 */
 }
 
-/* Ensure Button's internal Label is centered */
+/* Ensure Button internal Label is centered */
 .nav-button > Label,
 .nav-button .unity-button-text {
     -unity-text-align: middle-center;
@@ -286,19 +334,18 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(9, 9, 11, 0.97);
-    /* zinc-950 */
+    background-color: rgba(9, 9, 11, 0.97);    /* zinc-950 */
     padding: 36px;
     border-radius: 24px;
+    overflow: hidden;
 }
 
 .menu-title {
-    font-size: 48px;
+    font-size: 44px;
     -unity-font-style: bold;
-    color: rgb(250, 250, 250);
-    /* zinc-50 */
+    color: rgb(250, 250, 250);                  /* zinc-50 */
     letter-spacing: -0.5px;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     -unity-text-align: middle-left;
     white-space: nowrap;
     overflow: hidden;
@@ -308,64 +355,104 @@
 
 .task-tree {
     flex-grow: 1;
-    margin-top: 24px;
-    margin-bottom: 24px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    white-space: normal;
+    width: 100%;
+}
+
+/* ── Scrollbar styling ── */
+.task-tree .unity-scroller--vertical {
+    width: 8px;
+    margin-left: 4px;
+    background-color: transparent;
+    border-width: 0;
+}
+
+.task-tree .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(255, 255, 255, 0.02);
+    border-radius: 4px;
+    border-width: 0;
+}
+
+.task-tree .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(96, 165, 250, 0.15);
+    border-radius: 4px;
+    min-height: 24px;
+    border-width: 0;
+    transition-duration: 0.15s;
+}
+
+.task-tree .unity-scroller--vertical .unity-base-slider__dragger:hover {
+    background-color: rgba(96, 165, 250, 0.30);
+}
+
+.task-tree .unity-scroller--vertical .unity-base-slider__dragger:active {
+    background-color: rgba(96, 165, 250, 0.45);
+}
+
+.task-tree .unity-scroller--vertical .unity-scroller__low-button,
+.task-tree .unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
 }
 
 .task-header {
-    margin-top: 20px;
-    margin-bottom: 12px;
+    margin-top: 16px;
+    margin-bottom: 10px;
     padding-left: 8px;
-    font-size: 32px;
+    font-size: 30px;
     -unity-font-style: bold;
-    color: rgb(96, 165, 250);
+    color: rgb(96, 165, 250);                   /* blue-400 */
     -unity-text-align: middle-left;
     white-space: normal;
-    /* allow wrapping to avoid vertical overflow */
     overflow: hidden;
     text-overflow: clip;
     height: auto;
     max-width: 100%;
-    /* blue-400 */
     letter-spacing: -0.3px;
 }
 
+.task-header--active {
+    color: rgb(147, 197, 253);                  /* blue-300 */
+}
+
 .step-item {
-    height: 80px;
-    font-size: 28px;
+    height: 72px;
+    font-size: 26px;
     border-radius: 12px;
     border-width: 1px;
-    border-color: rgba(63, 63, 70, 0.4);
-    background-color: rgb(24, 24, 27);
-    /* zinc-900 */
-    color: rgb(212, 212, 216);
-    /* zinc-300 */
-    margin-bottom: 10px;
+    border-color: rgba(63, 63, 70, 0.3);
+    background-color: rgb(24, 24, 27);          /* zinc-900 */
+    color: rgb(212, 212, 216);                  /* zinc-300 */
+    margin-bottom: 8px;
     -unity-text-align: middle-left;
     padding-left: 20px;
-    transition-duration: 0.2s;
+    transition-duration: 0.15s;
+    transition-property: background-color, border-color, color;
+    transition-timing-function: ease-out;
     letter-spacing: -0.2px;
 }
 
 .step-item:hover {
-    background-color: rgb(39, 39, 42);
-    /* zinc-800 */
+    background-color: rgb(39, 39, 42);          /* zinc-800 */
     border-color: rgb(82, 82, 91);
-    /* zinc-600 */
     color: rgb(250, 250, 250);
-    /* zinc-50 */
-    scale: 1.01;
-    translate: 4px 0;
 }
 
 .step-item:active {
     background-color: rgb(52, 52, 56);
-    scale: 0.99;
-    translate: 2px 0;
+}
+
+.step-item--active {
+    background-color: rgba(96, 165, 250, 0.08);
+    border-color: rgba(96, 165, 250, 0.3);
+    color: rgb(147, 197, 253);                  /* blue-300 */
 }
 
 /* ============================================
-   Media Panel (used by media.uxml / MediaPanelController)
+   Media Panel
    ============================================ */
 .media-root {
     height: 100%;
@@ -380,11 +467,10 @@
     width: auto;
     height: 100%;
     max-width: 1440px;
-    border-radius: 12px;
-    background-color: rgb(12,12,14);
-    /* subtle panel bg */
+    border-radius: 16px;
+    background-color: rgb(12, 12, 14);
     border-width: 1px;
-    border-color: rgba(63,63,70,0.35);
+    border-color: rgba(63, 63, 70, 0.25);
     margin: 8px 0;
     -unity-background-scale-mode: scale-to-fit;
 }
@@ -393,9 +479,55 @@
     width: auto;
     height: 100%;
     max-width: 1440px;
-    border-radius: 12px;
-    background-color: rgb(6,6,8);
+    border-radius: 16px;
+    background-color: rgb(6, 6, 8);
     border-width: 1px;
-    border-color: rgba(63,63,70,0.35);
+    border-color: rgba(63, 63, 70, 0.25);
     margin: 8px 0;
+}
+
+/* ============================================
+   Question Step — Choice Buttons
+   ============================================ */
+.question-container {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    margin-top: 36px;
+}
+
+.question-choice-button {
+    height: 88px;
+    font-size: 32px;
+    border-radius: 14px;
+    border-width: 1px;
+    border-color: rgba(63, 63, 70, 0.4);
+    background-color: rgb(39, 39, 42);          /* zinc-800 */
+    color: rgb(228, 228, 231);                  /* zinc-200 */
+    margin-bottom: 12px;
+    padding: 14px 28px;
+    -unity-text-align: middle-center;
+    transition-duration: 0.2s;
+    transition-property: background-color, border-color, color;
+    transition-timing-function: ease-out;
+    letter-spacing: -0.3px;
+}
+
+.question-choice-button:hover {
+    background-color: rgb(52, 52, 56);
+    border-color: rgb(96, 165, 250);            /* blue-400 */
+    color: rgb(250, 250, 250);
+}
+
+.question-choice-button:active {
+    background-color: rgb(37, 99, 235);         /* blue-600 */
+    border-color: rgb(29, 78, 216);
+    color: rgb(255, 255, 255);
+}
+
+/* ============================================
+   Action Container (footer middle slot)
+   ============================================ */
+.action-container {
+    flex-grow: 1;
 }

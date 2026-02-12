@@ -36,12 +36,23 @@ public class TrainingStepData
     public int    stepId;
     public string title;
     public string description;
-    public string instructionType;   // info | safety | observe | action | inspect | completion
+    public string instructionType;   // info | safety | observe | action | inspect | completion | question
 
     public StepMediaData       media;
     public StepModelData       model;
     public StepInteractionData interactions;
     public CompletionCriteria  completionCriteria;
+
+    /// Only used when instructionType == "question"
+    public List<QuestionChoiceData> choices;
+}
+
+// ─── Question choice (branching button) ──────────────────────────────
+[Serializable]
+public class QuestionChoiceData
+{
+    public string label;       // button text
+    public int    goToStepId;  // stepId to jump to when clicked
 }
 
 // ─── Media (image / video) ───────────────────────────────────────────

@@ -92,6 +92,18 @@ public class TrainingDataLoader : MonoBehaviour
         return tex;
     }
 
+    /// <summary>
+    /// Clears cached assets so a fresh module can be loaded.
+    /// Called by AppFlowManager before switching modules.
+    /// </summary>
+    public void ClearCaches()
+    {
+        prefabCache.Clear();
+        textureCache.Clear();
+        ModuleData = null;
+        Debug.Log("[TrainingDataLoader] Caches cleared.");
+    }
+
     // ── Pre-load all assets referenced by the JSON ───────────────────
     void PreloadAssets()
     {

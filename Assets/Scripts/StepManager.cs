@@ -20,6 +20,10 @@ public class StepManager : MonoBehaviour
     [Header("Data")]
     public TrainingDataLoader dataLoader;
 
+    // ── Events ───────────────────────────────────────────────────────
+    /// <summary>Fired when the user wants to return to the home page.</summary>
+    public event System.Action OnReturnHome;
+
     // ── UI references ────────────────────────────────────────────────
     Label titleLabel;
     Label contentText;
@@ -29,7 +33,10 @@ public class StepManager : MonoBehaviour
     Button nextButton;
     Button menuButton;
     Button closeMenuButton;
+    Button homeButton;
     VisualElement menuOverlay;
+    VisualElement footer;
+    VisualElement questionContainer;
     ScrollView taskTree;
 
     // ── Runtime state ────────────────────────────────────────────────
@@ -43,27 +50,116 @@ public class StepManager : MonoBehaviour
     // ─────────────────────────────────────────────────────────────────
     void Awake()
     {
+        BindUIElements();
+    }
+
+    /// <summary>
+    /// Re-query every UI element from the LIVE rootVisualElement and
+    /// re-wire button click handlers.
+    /// Must be called after the UIDocument's visual tree is rebuilt
+    /// (e.g. after SetActive(true) re-instantiates from UXML).
+    /// </summary>
+    void BindUIElements()
+    {
         var root = uiDocument.rootVisualElement;
 
-        titleLabel      = root.Q<Label>("titleLabel");
-        contentText     = root.Q<Label>("contentText");
-        backButton      = root.Q<Button>("backButton");
-        nextButton      = root.Q<Button>("nextButton");
-        menuButton      = root.Q<Button>("menuButton");
-        closeMenuButton = root.Q<Button>("closeMenuButton");
-        menuOverlay     = root.Q<VisualElement>("menuOverlay");
-        taskTree        = root.Q<ScrollView>("taskTree");
+        titleLabel         = root.Q<Label>("titleLabel");
+        contentText        = root.Q<Label>("contentText");
+        backButton         = root.Q<Button>("backButton");
+        nextButton         = root.Q<Button>("nextButton");
+        menuButton         = root.Q<Button>("menuButton");
+        closeMenuButton    = root.Q<Button>("closeMenuButton");
+        menuOverlay        = root.Q<VisualElement>("menuOverlay");
+        footer             = root.Q<VisualElement>("footer");
+        questionContainer  = root.Q<VisualElement>("questionContainer");
+        taskTree           = root.Q<ScrollView>("taskTree");
+        homeButton         = root.Q<Button>("homeButton");
 
-        backButton.clicked      += GoBack;
-        nextButton.clicked      += GoNext;
-        menuButton.clicked      += OpenMenu;
-        closeMenuButton.clicked += CloseMenu;
+        // If the home button isn't in this UIDocument's tree (we moved it
+        // to a shared top panel), attempt to find it in other UIDocuments
+        // in the scene so existing handlers continue to work.
+        if (homeButton == null)
+        {
+            var docs = FindObjectsOfType<UIDocument>();
+            foreach (var doc in docs)
+            {
+                if (doc == null) continue;
+                if (doc == uiDocument) continue;
+                var candidate = doc.rootVisualElement.Q<Button>("homeButton");
+                if (candidate != null)
+                {
+                    homeButton = candidate;
+                    Debug.Log("[StepManager] Found homeButton in another UIDocument.");
+                    break;
+                }
+            }
+        }
+
+        // Unsubscribe first to avoid duplicate handlers on re-bind
+        if (backButton != null)      { backButton.clicked      -= GoBack;      backButton.clicked      += GoBack; }
+        if (nextButton != null)      { nextButton.clicked      -= GoNext;      nextButton.clicked      += GoNext; }
+        if (menuButton != null)      { menuButton.clicked      -= OpenMenu;    menuButton.clicked      += OpenMenu; }
+        if (closeMenuButton != null) { closeMenuButton.clicked -= CloseMenu;   closeMenuButton.clicked += CloseMenu; }
+        if (homeButton != null)      { homeButton.clicked      -= ReturnHome;  homeButton.clicked      += ReturnHome; }
+
+        Debug.Log("[StepManager] UI elements bound to live visual tree.");
     }
 
     void Start()
     {
+        // Initial load is now triggered by AppFlowManager via ReloadModule().
+        // If StepManager is used standalone (no AppFlowManager), it still auto-loads.
+        if (dataLoader != null && dataLoader.trainingJson != null && moduleData == null)
+        {
+            LoadTrainingData();
+            ShowCurrentStep();
+        }
+    }
+
+    /// <summary>
+    /// Called by AppFlowManager when a module is selected from the home page.
+    /// Resets state and loads the new training data.
+    /// </summary>
+    public void ReloadModule()
+    {
+        // ── Re-bind UI elements ─────────────────────────────────────
+        // UIDocument rebuilds its visual tree when the GameObject is
+        // re-enabled after SetActive(false→true). The old cached
+        // references become stale, so we must re-query them.
+        BindUIElements();
+
+        // Reset navigation state
+        currentTaskIndex = 0;
+        currentStepIndex = 0;
+
+        // Clear old assets
+        if (dataLoader != null)
+            dataLoader.ClearCaches();
+
+        // Clear any existing 3D model
+        if (stepVisualController != null)
+            stepVisualController.Clear();
+
+        // Clear media panel
+        if (mediaPanelController != null)
+            mediaPanelController.Hide();
+
+        // Load new data and display
         LoadTrainingData();
         ShowCurrentStep();
+    }
+
+    /// <summary>Return to the home page.</summary>
+    void ReturnHome()
+    {
+        // Clean up current training visuals
+        if (stepVisualController != null)
+            stepVisualController.Clear();
+        if (mediaPanelController != null)
+            mediaPanelController.Hide();
+
+        moduleData = null;
+        OnReturnHome?.Invoke();
     }
 
     // ── Data loading ─────────────────────────────────────────────────
@@ -74,6 +170,12 @@ public class StepManager : MonoBehaviour
             Debug.LogError("[StepManager] No TrainingDataLoader assigned!");
             return;
         }
+
+        // Debug: show which TextAsset the loader currently holds (helps detect instance mismatches)
+        if (dataLoader.trainingJson == null)
+            Debug.LogWarning("[StepManager] TrainingDataLoader.trainingJson is null before Load() — check that AppFlowManager set the JSON and that both controllers reference the same loader instance.");
+        else
+            Debug.Log($"[StepManager] Loading module from TextAsset: {dataLoader.trainingJson.name}");
 
         moduleData = dataLoader.Load();
 
@@ -143,16 +245,56 @@ public class StepManager : MonoBehaviour
             }
         }
 
-        // ── Nav button visibility ───────────────────────────────────
-        backButton.style.display =
-            (currentTaskIndex == 0 && currentStepIndex == 0)
-                ? DisplayStyle.None
-                : DisplayStyle.Flex;
+        // ── Question step (branching choices) ────────────────────────
+        bool isQuestion = step.instructionType == "question"
+                       && step.choices != null
+                       && step.choices.Count > 0;
 
-        bool isLast = (currentTaskIndex == moduleData.tasks.Count - 1)
-                   && (currentStepIndex == task.steps.Count - 1);
+        if (isQuestion)
+        {
+            // Hide the standard footer for question steps
+            footer.style.display = DisplayStyle.None;
 
-        nextButton.text = isLast ? "Finish" : "Next";
+            // Build choice buttons inside the body
+            questionContainer.Clear();
+            questionContainer.RemoveFromClassList("hidden");
+
+            foreach (var choice in step.choices)
+            {
+                int targetStepId = choice.goToStepId;
+                var btn = new Button(() => JumpToStepById(targetStepId));
+                btn.text = choice.label;
+                btn.AddToClassList("question-choice-button");
+                questionContainer.Add(btn);
+            }
+        }
+        else
+        {
+            // Normal step — show footer, hide question container
+            footer.style.display = DisplayStyle.Flex;
+            questionContainer.Clear();
+            questionContainer.AddToClassList("hidden");
+
+            // ── Nav button visibility ───────────────────────────────
+            backButton.style.display =
+                (currentTaskIndex == 0 && currentStepIndex == 0)
+                    ? DisplayStyle.None
+                    : DisplayStyle.Flex;
+
+            bool isLast = (currentTaskIndex == moduleData.tasks.Count - 1)
+                       && (currentStepIndex == task.steps.Count - 1);
+
+            nextButton.text = isLast ? "Finish" : "Next";
+
+            // Swap click handler: "Finish" returns home; otherwise navigate next
+            nextButton.clicked -= GoNext;
+            nextButton.clicked -= ReturnHome;
+
+            if (isLast)
+                nextButton.clicked += ReturnHome;
+            else
+                nextButton.clicked += GoNext;
+        }
 
         // Log step metadata for debugging
         LogStepInfo(step);
@@ -261,6 +403,30 @@ public class StepManager : MonoBehaviour
         }
 
         ShowCurrentStep();
+    }
+
+    // ── Step-ID lookup ────────────────────────────────────────────────
+    /// <summary>
+    /// Jump to a step by its global stepId (from the JSON).
+    /// Used by question-choice buttons for branching navigation.
+    /// </summary>
+    void JumpToStepById(int stepId)
+    {
+        for (int t = 0; t < moduleData.tasks.Count; t++)
+        {
+            for (int s = 0; s < moduleData.tasks[t].steps.Count; s++)
+            {
+                if (moduleData.tasks[t].steps[s].stepId == stepId)
+                {
+                    currentTaskIndex = t;
+                    currentStepIndex = s;
+                    ShowCurrentStep();
+                    return;
+                }
+            }
+        }
+
+        Debug.LogWarning($"[StepManager] stepId {stepId} not found — staying on current step.");
     }
 
     // ── Public accessors (for other systems) ─────────────────────────

@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements"
          editor-extension-mode="False">
-    <Style src="project://database/Assets/home.uss"/>
+    <Style src="project://database/Assets/UI/home.uss"/>
     <!-- Root -->
     <ui:VisualElement class="home-root">
         <!-- Header -->

@@ -14,6 +14,10 @@ UserSettings/
 # Auto-generated VS / Rider files
 .vs/
 .vscode/
+!.vscode/
+!/.vscode/settings.json
+!/.vscode/extensions.json
+!/.vscode/launch.json
 .idea/
 *.csproj
 *.unityproj
